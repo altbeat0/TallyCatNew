@@ -13,22 +13,28 @@
 </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a1a">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="TallyCat">
-  <link rel="apple-touch-icon" href="icon-512.png">
-  <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+  <link rel="icon" href="catto.ico">
+  <link rel="apple-touch-icon" href="catto.ico">
   <title>TallyCat</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
   <style>
     /* GENERAL STYLES & RESET */
+    :root { color-scheme: dark; }
+    html {
+      min-height: 100%;
+      min-height: 100dvh;
+    }
     html, body {
       overscroll-behavior: none;
-      -webkit-overflow-scrolling: auto;
       background-color: #1a1a1a;
       color: #ffffff;
-      padding: 10px;
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       margin: 0px;
       font-family: system-ui, -apple-system, sans-serif;
     }
@@ -38,10 +44,16 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+    button, .btn, .attendance-btn, .control-btn, .edit-btn, .settings-btn {
+      touch-action: manipulation;
+    }
     /* CONTAINER */
     .container {
+      position: relative;
       max-width: 600px;
+      width: 100%;
       margin: 0 auto;
+      padding-top: 8px;
     }
     /* HEADER & PROGRESS */
     .attendance-header {
@@ -52,7 +64,7 @@
         margin-bottom: 20px;
     }
     .attendance-header h2 {
-      font-size: 40px;
+      font-size: clamp(28px, 8vw, 40px);
       font-weight: 400;
       margin-top: 15px;
     }
@@ -75,10 +87,11 @@
     /* TALLY */
     .attendance-tally {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 20px;
+      gap: 8px 20px;
       margin-bottom: 12px;
-      font-size: 18px;
+      font-size: clamp(14px, 3.5vw, 18px);
       color: #ffffff;
     }
     .attendance-tally-line {
@@ -88,15 +101,18 @@
       line-height: 1.5;
       margin-bottom: 12px;
     }
+    #attendanceHint { display: block; }
     /* BUTTONS */
     .action-buttons, .attendance-controls, .medical-controls {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
       margin-bottom: 20px;
     }
     .btn, .attendance-btn {
-      padding: 8px 12px;
+      padding: 10px 14px;
+      min-height: 44px;
       border: none;
       border-radius: 20px;
       color: white;
@@ -126,6 +142,7 @@
     }
     .subject-stats {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 15px;
       margin-bottom: 15px;
@@ -165,9 +182,9 @@
     .attendance-btn.absent { background-color: #ef4444; }
     .subject-progress {
       width: 60px;
-      height: 0;
+      height: 60px;
       margin-left: auto;
-      margin-top: -30px;
+      flex-shrink: 0;
       position: relative;
     }
     .username {
@@ -215,11 +232,9 @@
       border: none;
       border-radius: 20px;
       cursor: pointer;
-      display: block;
       text-transform: lowercase;
-      float: right;
-      margin: 0 0 10px 0;
       font-size: 14px;
+      min-height: 44px;
     }
     .reset-btn {
       background-color: #007bffc5;
@@ -230,28 +245,39 @@
       cursor: pointer;
       font-size: 14px;
       text-transform: lowercase;
-      float: left;
-      margin: 0 0 10px 0;
+      min-height: 44px;
     }
     .reset-btn:hover { opacity: 0.9; }
     .medical-dates-container {
+      display: none;
       transition: all 0.3s ease;
       margin-top: 10px;
       background-color: #1e1e1e;
       padding: 10px;
       border-radius: 8px;
     }
+    .medical-dates-container.is-open {
+      display: block;
+    }
+    .medical-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     #medicalAttendanceMessage {
       margin-top: 0;
-      font-size: 16px;
+      font-size: clamp(13px, 3.5vw, 16px);
       font-weight: 500;
       text-align: center;
-      padding: 0 30px 20px;
+      padding: 0 12px 20px;
       color: #b0b0bc;
     }
     .medical-input {
       padding: 5px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
       margin-bottom: 10px;
@@ -296,7 +322,6 @@
     }
     .footer .note { margin-bottom: 5px; color: #c5c5c5ac; line-height: 1.5; }
     .footer .developer { color: #7a7a8097; }
-    @media (display-mode: standalone) { body { padding-top: 40px; } }
     /* MODALS */
     .modal {
                 display: none;
@@ -358,6 +383,7 @@
       background-color: #666;
     }
     .modal-content .ok-btn {   background-color: #22c55e; color: white;}
+    .modal-actions { text-align: right; }
     .save-btn {
       background-color: #4ade80c5;
       color: white;
@@ -367,15 +393,14 @@
       cursor: pointer;
       font-size: 14px;
       text-transform: lowercase;
-      display: block;
-      margin: 0 0 10px 0;
+      min-height: 44px;
     }
     .save-btn:hover { opacity: 0.9; }
     /* SETTINGS MODAL */
     .settings-btn {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
   background: none;
   border: none;
   font-size: 24px;
@@ -433,8 +458,10 @@
     }
     .settings-section-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 4px;
     }
     .settings-section-title {
@@ -516,6 +543,23 @@
       background-color: #3b82f6;
       color: white;
     }
+    @media (max-width: 480px) {
+      .attendance-tally {
+        flex-direction: column;
+        align-items: center;
+      }
+      .subject-progress {
+        margin-left: 0;
+      }
+      .settings-section-row .section-action-btn {
+        width: 100%;
+      }
+      .modal-content {
+        width: 92%;
+        max-height: 90dvh;
+        overflow-y: auto;
+      }
+    }
     @media (max-width: 400px) {
       .settings-content {
         padding-left: 8vw;
@@ -524,6 +568,17 @@
       .settings-header {
         padding-left: 8vw;
         padding-right: 8vw;
+      }
+      .action-buttons .btn {
+        flex: 1 1 calc(50% - 5px);
+      }
+      .action-buttons .btn-medical {
+        flex: 1 1 100%;
+      }
+    }
+    @media (min-width: 768px) {
+      html, body {
+        padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
       }
     }
   </style>
@@ -543,7 +598,7 @@
       <span id="totalAttended">total attended: 0</span>
       <span id="totalLectures">total lectures: 0</span>
     </div>
-    <div class="attendance-tally-line"><span id="attendanceHint" style="display:block;"></span></div>
+    <div class="attendance-tally-line"><span id="attendanceHint"></span></div>
     <!-- Action Buttons -->
     <div class="action-buttons">
       <button class="btn btn-present" onclick="markAllPresent()">all present</button>
@@ -553,17 +608,17 @@
     <!-- Subjects Section -->
     <div class="subjects">
       <div class="subject-card" data-subject="subject-1">
-        <h3 class="subject-title" onclick="editSubjectName(this)">subject 1</h3>
+        <h3 class="subject-title" onclick="editSubjectName(this, event)">subject 1</h3>
         <div class="subject-stats">
           <div class="stat-item">
             <span class="stat-label">attended:</span>
             <span class="attended">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'attended')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'attended', event)">✎</button>
           </div>
           <div class="stat-item">
             <span class="stat-label">total:</span>
             <span class="total">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'total')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'total', event)">✎</button>
           </div>
           <div class="subject-progress progress-circle">
             <canvas class="subject-chart"></canvas>
@@ -577,17 +632,17 @@
         </div>
       </div>
       <div class="subject-card" data-subject="subject-2">
-        <h3 class="subject-title" onclick="editSubjectName(this)">subject 2</h3>
+        <h3 class="subject-title" onclick="editSubjectName(this, event)">subject 2</h3>
         <div class="subject-stats">
           <div class="stat-item">
             <span class="stat-label">attended:</span>
             <span class="attended">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'attended')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'attended', event)">✎</button>
           </div>
           <div class="stat-item">
             <span class="stat-label">total:</span>
             <span class="total">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'total')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'total', event)">✎</button>
           </div>
           <div class="subject-progress progress-circle">
             <canvas class="subject-chart"></canvas>
@@ -601,17 +656,17 @@
         </div>
       </div>
       <div class="subject-card" data-subject="subject-3">
-        <h3 class="subject-title" onclick="editSubjectName(this)">subject 3</h3>
+        <h3 class="subject-title" onclick="editSubjectName(this, event)">subject 3</h3>
         <div class="subject-stats">
           <div class="stat-item">
             <span class="stat-label">attended:</span>
             <span class="attended">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'attended')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'attended', event)">✎</button>
           </div>
           <div class="stat-item">
             <span class="stat-label">total:</span>
             <span class="total">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'total')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'total', event)">✎</button>
           </div>
           <div class="subject-progress progress-circle">
             <canvas class="subject-chart"></canvas>
@@ -625,17 +680,17 @@
         </div>
       </div>
       <div class="subject-card" data-subject="subject-4">
-        <h3 class="subject-title" onclick="editSubjectName(this)">subject 4</h3>
+        <h3 class="subject-title" onclick="editSubjectName(this, event)">subject 4</h3>
         <div class="subject-stats">
           <div class="stat-item">
             <span class="stat-label">attended:</span>
             <span class="attended">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'attended')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'attended', event)">✎</button>
           </div>
           <div class="stat-item">
             <span class="stat-label">total:</span>
             <span class="total">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'total')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'total', event)">✎</button>
           </div>
           <div class="subject-progress progress-circle">
             <canvas class="subject-chart"></canvas>
@@ -649,17 +704,17 @@
         </div>
       </div>
       <div class="subject-card" data-subject="subject-5">
-        <h3 class="subject-title" onclick="editSubjectName(this)">subject 5</h3>
+        <h3 class="subject-title" onclick="editSubjectName(this, event)">subject 5</h3>
         <div class="subject-stats">
           <div class="stat-item">
             <span class="stat-label">attended:</span>
             <span class="attended">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'attended')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'attended', event)">✎</button>
           </div>
           <div class="stat-item">
             <span class="stat-label">total:</span>
             <span class="total">0</span>
-            <button class="edit-btn" onclick="openNumberPicker(this, 'total')">✎</button>
+            <button class="edit-btn" onclick="openNumberPicker(this, 'total', event)">✎</button>
           </div>
           <div class="subject-progress progress-circle">
             <canvas class="subject-chart"></canvas>
@@ -675,12 +730,12 @@
     </div>
     <!-- Medical Section --> 
     <div class="medical-section">
-      <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 10px;">
+      <div class="medical-toolbar">
         <button class="save-btn" onclick="saveCurrentAsBaseline()">🔒 save</button>
         <button class="reset-btn" onclick="resetTodayAttendance()">↺ undo</button>
         <button class="medical-toggle-btn">show medical dates</button>
       </div>
-      <div class="medical-dates-container" style="display: none;">
+      <div class="medical-dates-container">
         <div class="medical-input">
           <input type="date" id="medicalDateInput" />
           <button onclick="addPastMedicalDate()">add past date</button>
@@ -692,8 +747,8 @@
       </div>
       <div class="footer">
         <p class="note">note: subjects can be renamed by tapping on them.</p>
-        <p class="note">install this as an app on iOS by clicking on the "Share" button and then the "Add to homescreen" button.</p>
-        <p class="developer">developed by @umarxshaikh</p>
+        <p class="note">install as an app: iPhone — Share → Add to Home Screen. Android — Chrome menu (⋮) → Add to Home screen / Install app.</p>
+        <p class="developer">developed by @umr.salim</p>
       </div>
     </div>
   </div>
@@ -702,7 +757,7 @@
   <div id="numberPickerModal" class="modal">
     <div class="modal-content">
       <input type="number" id="numberPickerInput" min="0" max="999" />
-      <div style="text-align: right;">
+      <div class="modal-actions">
         <button class="cancel-btn" onclick="closeNumberPicker()">cancel</button>
         <button class="ok-btn" onclick="applyNumberPicker()">confirm</button>
       </div>
@@ -766,25 +821,47 @@
     {
       "name": "TallyCat",
       "short_name": "TallyCat",
-      "start_url": ".",
+      "id": "./",
+      "start_url": "./index.html",
+      "scope": "./",
       "display": "standalone",
-      "background_color": "#c2e0ef",
+      "orientation": "portrait-primary",
+      "background_color": "#1a1a1a",
       "theme_color": "#1a1a1a",
       "icons": [
-        { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-        { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+        { "src": "catto.ico", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "catto.ico", "sizes": "512x512", "type": "image/png", "purpose": "any" }
       ]
     }
   </script>
-  <meta name="theme-color" content="#1a1a1a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TallyCat">
   <script>
     let overallChart;
     const subjectCharts = {};
     let currentEditElement = null;
     let currentEditType = '';
+    let lastKnownDate = '';
+
+    function getLocalDateString(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatLocalDate(dateStr) {
+      return parseLocalDate(dateStr).toLocaleDateString();
+    }
+
+    function handleDayChange() {
+      document.querySelectorAll('.marking-status').forEach(status => status.classList.remove('visible'));
+      localStorage.removeItem('markingTimestamps');
+      setBaselineAttendanceData();
+    }
     
     window.onload = function() {
       // Restore subject cards based on saved count before anything else
@@ -793,11 +870,12 @@
       loadData();
       setBaselineAttendanceData();
       checkAndResetMarkings();
+      lastKnownDate = getLocalDateString();
       setInterval(() => {
-        const now = new Date();
-        if (now.getHours() === 0 && now.getMinutes() === 0) {
-          document.querySelectorAll('.marking-status').forEach(status => status.classList.remove('visible'));
-          localStorage.removeItem('markingTimestamps');
+        const today = getLocalDateString();
+        if (today !== lastKnownDate) {
+          lastKnownDate = today;
+          handleDayChange();
         }
       }, 60000);
     };
@@ -831,9 +909,9 @@
         newCard.querySelector('.total').textContent = '0';
         const canvas = newCard.querySelector('.subject-chart');
         canvas.id = `chart-${i}`;
-        newCard.querySelector('.subject-title').onclick = function() { editSubjectName(this); };
-        newCard.querySelector('.edit-btn[onclick*="attended"]').onclick = function() { openNumberPicker(this, 'attended'); };
-        newCard.querySelector('.edit-btn[onclick*="total"]').onclick = function() { openNumberPicker(this, 'total'); };
+        newCard.querySelector('.subject-title').onclick = function(e) { editSubjectName(this, e); };
+        newCard.querySelector('.edit-btn[onclick*="attended"]').onclick = function(e) { openNumberPicker(this, 'attended', e); };
+        newCard.querySelector('.edit-btn[onclick*="total"]').onclick = function(e) { openNumberPicker(this, 'total', e); };
         newCard.querySelector('.attendance-btn.present').onclick = function() { markAttendance(this, 'present'); };
         newCard.querySelector('.attendance-btn.absent').onclick = function() { markAttendance(this, 'absent'); };
         subjectsContainer.appendChild(newCard);
@@ -929,13 +1007,22 @@
         hintText = "";
       } else {
         let p = totalAttended / totalLectures * 100;
-        if (p > 75) {
+        if (p >= 75) {
           let canMiss = Math.floor(totalAttended / 0.75 - totalLectures);
-          hintText = `you can skip ${canMiss} more lecture${canMiss === 1 ? '' : 's'} before falling under 75%.`;
+          if (canMiss <= 0) {
+            hintText = `you can't skip any more lectures without falling below 75%.`;
+          } else {
+            hintText = `you can skip ${canMiss} more lecture${canMiss === 1 ? '' : 's'} before falling under 75%.`;
+          }
         } else if (p >= 55) {
           let needAttend = Math.ceil(3 * totalLectures - 4 * totalAttended);
           if (needAttend < 0) needAttend = 0;
-          hintText = `you need to attend ${needAttend} more lecture${needAttend === 1 ? '' : 's'} to reach 75%.`;
+          let canMissBelow55 = Math.floor(totalAttended / 0.55 - totalLectures);
+          if (canMissBelow55 <= 0) {
+            hintText = `you have to attend ${needAttend} more lecture${needAttend === 1 ? '' : 's'} to reach 75% and you can't skip any more lectures without falling below 55%.`;
+          } else {
+            hintText = `you have to attend ${needAttend} more lecture${needAttend === 1 ? '' : 's'} to reach 75% and you can skip ${canMissBelow55} more lecture${canMissBelow55 === 1 ? '' : 's'} before falling below 55%.`;
+          }
         } else {
           let needAttend = Math.ceil((0.55 * totalLectures - totalAttended) / 0.45);
           if (needAttend < 0) needAttend = 0;
@@ -966,18 +1053,17 @@
     }
     
     function markMedical() {
-      const todayStr = new Date().toISOString().split('T')[0];
-      addMedicalDate(todayStr);
+      addMedicalDate(getLocalDateString());
     }
     
-    function editSubjectName(element) {
+    function editSubjectName(element, e) {
       const currentName = element.textContent;
       const newName = prompt('Enter new subject name:', currentName);
       if (newName && newName.trim() !== '') {
         element.textContent = newName.trim();
         saveData();
       }
-      event.stopPropagation();
+      if (e) e.stopPropagation();
     }
     
     function saveData() {
@@ -1012,7 +1098,7 @@
       const li = document.createElement('li');
       li.setAttribute('data-date', dateStr);
       const dateSpan = document.createElement('span');
-      dateSpan.textContent = new Date(dateStr).toLocaleDateString();
+      dateSpan.textContent = formatLocalDate(dateStr);
       const deleteBtn = document.createElement('button');
       deleteBtn.textContent = '×';
       deleteBtn.className = 'delete-date';
@@ -1057,8 +1143,8 @@
     
     document.querySelector('.medical-toggle-btn').addEventListener('click', function() {
       const container = document.querySelector('.medical-dates-container');
-      const isHidden = container.style.display === 'none';
-      container.style.display = isHidden ? 'block' : 'none';
+      const isHidden = !container.classList.contains('is-open');
+      container.classList.toggle('is-open', isHidden);
       this.textContent = isHidden ? 'hide medical dates' : 'show medical dates';
     });
     
@@ -1093,7 +1179,7 @@
     }
     
     function setBaselineAttendanceData() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       const storedBaseline = localStorage.getItem('baselineAttendanceData');
       if (storedBaseline) {
         const baselineData = JSON.parse(storedBaseline);
@@ -1117,7 +1203,7 @@
         return;
       }
       const baselineData = JSON.parse(baselineDataStr);
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       if (baselineData.date !== today) {
         alert("Baseline data is not for today.");
         return;
@@ -1159,7 +1245,7 @@
           const li = document.createElement('li');
           li.setAttribute('data-date', dateStr);
           const dateSpan = document.createElement('span');
-          dateSpan.textContent = new Date(dateStr).toLocaleDateString();
+          dateSpan.textContent = formatLocalDate(dateStr);
           const deleteBtn = document.createElement('button');
           deleteBtn.textContent = '×';
           deleteBtn.className = 'delete-date';
@@ -1176,14 +1262,14 @@
       updateMedicalAttendanceMessage();
     }
     
-    function openNumberPicker(btn, type) {
+    function openNumberPicker(btn, type, e) {
       currentEditType = type;
       const statItem = btn.parentElement;
       currentEditElement = statItem.querySelector('.' + type);
       const currentValue = parseInt(currentEditElement.textContent);
       document.getElementById('numberPickerInput').value = currentValue;
       document.getElementById('numberPickerModal').style.display = 'flex';
-      event.stopPropagation();
+      if (e) e.stopPropagation();
     }
     
     function closeNumberPicker() {
@@ -1231,7 +1317,7 @@
     }
     
     function saveCurrentAsBaseline() {
-      const baselineData = { date: new Date().toISOString().split('T')[0], subjects: {} };
+      const baselineData = { date: getLocalDateString(), subjects: {} };
       document.querySelectorAll('.subject-card').forEach(card => {
         const subject = card.dataset.subject;
         baselineData.subjects[subject] = {
@@ -1300,12 +1386,8 @@
       actuallyApplySubjectCount();
     }
     
-    function applySubjectCount(fromConfirm) {
-      if (!fromConfirm) {
-        showApplyConfirmModal();
-        return;
-      }
-      actuallyApplySubjectCount();
+    function applySubjectCount() {
+      showApplyConfirmModal();
     }
     
     function actuallyApplySubjectCount() {
@@ -1332,9 +1414,9 @@
           newCard.querySelector('.total').textContent = '0';
           const canvas = newCard.querySelector('.subject-chart');
           canvas.id = `chart-${i}`;
-          newCard.querySelector('.subject-title').onclick = function() { editSubjectName(this); };
-          newCard.querySelector('.edit-btn[onclick*="attended"]').onclick = function() { openNumberPicker(this, 'attended'); };
-          newCard.querySelector('.edit-btn[onclick*="total"]').onclick = function() { openNumberPicker(this, 'total'); };
+          newCard.querySelector('.subject-title').onclick = function(e) { editSubjectName(this, e); };
+          newCard.querySelector('.edit-btn[onclick*="attended"]').onclick = function(e) { openNumberPicker(this, 'attended', e); };
+          newCard.querySelector('.edit-btn[onclick*="total"]').onclick = function(e) { openNumberPicker(this, 'total', e); };
           newCard.querySelector('.attendance-btn.present').onclick = function() { markAttendance(this, 'present'); };
           newCard.querySelector('.attendance-btn.absent').onclick = function() { markAttendance(this, 'absent'); };
           subjectsContainer.appendChild(newCard);
@@ -1379,6 +1461,7 @@
       localStorage.removeItem('medicalDates');
       localStorage.removeItem('markingTimestamps');
       localStorage.removeItem('baselineAttendanceData');
+      localStorage.removeItem('subjectCount');
       document.querySelectorAll('.subject-card').forEach(card => {
         card.querySelector('.attended').textContent = '0';
         card.querySelector('.total').textContent = '0';
@@ -1389,6 +1472,7 @@
         status.classList.remove('visible');
       });
       setBaselineAttendanceData();
+      saveData();
       closeConfirmModal();
       alert("All data has been reset successfully");
     }
@@ -1416,20 +1500,23 @@
     // Service Worker registration and inline code
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        // Inline service worker code as a blob
+        var baseUrl = new URL('.', window.location.href).href;
+        var urlsToCache = [
+          baseUrl,
+          new URL('index.html', baseUrl).href,
+          new URL('catto.ico', baseUrl).href,
+          'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js'
+        ];
         var swCode = `
-          const CACHE_NAME = 'tallycat-cache-v1';
-          const urlsToCache = [
-            '/',
-            '/index2.html',
-            '/catto.ico',
-            'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js'
-          ];
+          const CACHE_NAME = 'tallycat-cache-v2';
+          const urlsToCache = ${JSON.stringify(urlsToCache)};
           self.addEventListener('install', event => {
             event.waitUntil(
               caches.open(CACHE_NAME)
                 .then(cache => cache.addAll(urlsToCache))
+                .catch(err => console.warn('TallyCat cache install:', err))
             );
+            self.skipWaiting();
           });
           self.addEventListener('activate', event => {
             event.waitUntil(
@@ -1440,6 +1527,7 @@
                 )
               )
             );
+            self.clients.claim();
           });
           self.addEventListener('fetch', event => {
             event.respondWith(
@@ -1453,11 +1541,12 @@
         navigator.serviceWorker.register(swUrl)
           .then(function(reg) {
             console.log('Service worker registered.', reg);
+          })
+          .catch(function(err) {
+            console.warn('Service worker registration failed:', err);
           });
       });
     }
   </script>
 </body>
 </html>
-
-
